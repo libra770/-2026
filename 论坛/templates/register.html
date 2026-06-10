@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}注册 - 简单论坛{% endblock %}
+{% block content %}
+<div style="max-width: 420px; margin: 60px auto;">
+    <div class="card">
+        <h1 class="page-title" style="text-align:center; margin-bottom:28px;">创建账号</h1>
+        <form method="POST" onsubmit="return validateRegister()">
+            <div class="form-group">
+                <label for="username">用户名</label>
+                <input type="text" id="username" name="username" class="form-input" placeholder="输入用户名（2-20个字符）" maxlength="20" autocomplete="username">
+                <div id="username-error" class="error-text" style="display:none;"></div>
+            </div>
+            <div class="form-group">
+                <label for="password">密码</label>
+                <input type="password" id="password" name="password" class="form-input" placeholder="输入密码（至少3个字符）" autocomplete="new-password">
+                <div id="password-error" class="error-text" style="display:none;"></div>
+            </div>
+            <div class="form-group">
+                <label for="confirm">确认密码</label>
+                <input type="password" id="confirm" name="confirm" class="form-input" placeholder="再次输入密码" autocomplete="new-password">
+                <div id="confirm-error" class="error-text" style="display:none;"></div>
+            </div>
+            {% if error %}
+            <div class="error-text" style="margin-bottom:16px; padding:10px 14px; background:#fff5f5; border-radius:8px; border:1px solid #fed7d7;">
+                {{ error }}
+            </div>
+            {% endif %}
+            <button type="submit" class="btn btn-primary" style="width:100%;">注册</button>
+        </form>
+        <div style="text-align:center; margin-top:16px; font-size:0.9rem; color:#a0aec0;">
+            已有账号？<a href="{{ url_for('login') }}" style="color:#e94560; text-decoration:none; font-weight:600;">立即登录</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_head %}
+<script>
+function validateRegister() {
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+    const confirm = document.getElementById('confirm').value;
+    let valid = true;
+
+    const usernameError = document.getElementById('username-error');
+    const passwordError = document.getElementById('password-error');
+    const confirmError = document.getElementById('confirm-error');
+
+    usernameError.style.display = 'none';
+    passwordError.style.display = 'none';
+    confirmError.style.display = 'none';
+    document.getElementById('username').classList.remove('error');
+    document.getElementById('password').classList.remove('error');
+    document.getElementById('confirm').classList.remove('error');
+
+    if (!username || username.length < 2) {
+        usernameError.textContent = '用户名至少2个字符';
+        usernameError.style.display = 'flex';
+        document.getElementById('username').classList.add('error');
+        valid = false;
+    }
+    if (!password || password.length < 3) {
+        passwordError.textContent = '密码至少3个字符';
+        passwordError.style.display = 'flex';
+        document.getElementById('password').classList.add('error');
+        valid = false;
+    }
+    if (password !== confirm) {
+        confirmError.textContent = '两次输入的密码不一致';
+        confirmError.style.display = 'flex';
+        document.getElementById('confirm').classList.add('error');
+        valid = false;
+    }
+    return valid;
+}
+</script>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}发帖 - 简单论坛{% endblock %}
+{% block content %}
+<div style="max-width: 700px; margin: 0 auto;">
+    <h1 class="page-title">发布新帖</h1>
+    <div class="card">
+        <form method="POST" onsubmit="return validatePost()">
+            <div class="form-group">
+                <label for="board">选择板块</label>
+                <select id="board" name="board" class="form-input">
+                    <option value="">请选择板块</option>
+                    {% for key, name in boards.items() %}
+                    <option value="{{ key }}">{{ name }}</option>
+                    {% endfor %}
+                </select>
+                <div id="board-error" class="error-text" style="display:none;"></div>
+            </div>
+            <div class="form-group">
+                <label for="title">标题</label>
+                <input type="text" id="title" name="title" class="form-input" placeholder="输入帖子标题" maxlength="100">
+                <div id="title-error" class="error-text" style="display:none;"></div>
+            </div>
+            <div class="form-group">
+                <label for="content">内容</label>
+                <textarea id="content" name="content" class="form-input" placeholder="写点什么吧..." style="min-height:200px;"></textarea>
+                <div id="content-error" class="error-text" style="display:none;"></div>
+            </div>
+            {% if error %}
+            <div class="error-text" style="margin-bottom:16px; padding:10px 14px; background:#fff5f5; border-radius:8px; border:1px solid #fed7d7;">
+                {{ error }}
+            </div>
+            {% endif %}
+            <div style="display:flex; gap:12px;">
+                <button type="submit" class="btn btn-primary">发布帖子</button>
+                <a href="{{ url_for('index') }}" class="btn btn-secondary">取消</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+{% block extra_head %}
+<script>
+function validatePost() {
+    const board = document.getElementById('board').value;
+    const title = document.getElementById('title').value.trim();
+    const content = document.getElementById('content').value.trim();
+    let valid = true;
+
+    const boardError = document.getElementById('board-error');
+    const titleError = document.getElementById('title-error');
+    const contentError = document.getElementById('content-error');
+
+    boardError.style.display = 'none';
+    titleError.style.display = 'none';
+    contentError.style.display = 'none';
+    document.getElementById('board').classList.remove('error');
+    document.getElementById('title').classList.remove('error');
+    document.getElementById('content').classList.remove('error');
+
+    if (!board) {
+        boardError.textContent = '请选择一个板块';
+        boardError.style.display = 'flex';
+        document.getElementById('board').classList.add('error');
+        valid = false;
+    }
+    if (!title) {
+        titleError.textContent = '标题不能为空';
+        titleError.style.display = 'flex';
+        document.getElementById('title').classList.add('error');
+        valid = false;
+    }
+    if (!content) {
+        contentError.textContent = '内容不能为空';
+        contentError.style.display = 'flex';
+        document.getElementById('content').classList.add('error');
+        valid = false;
+    }
+    return valid;
+}
+</script>
+{% endblock %}

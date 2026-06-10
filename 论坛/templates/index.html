@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}简单论坛 - 首页{% endblock %}
+{% block content %}
+<div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; flex-wrap:wrap; gap:12px;">
+    <h1 class="page-title" style="margin-bottom:0;">帖子列表</h1>
+    {% if logged_in %}
+    <a href="{{ url_for('create_post') }}" class="btn btn-primary">+ 发帖</a>
+    {% else %}
+    <a href="{{ url_for('login') }}" class="btn btn-outline btn-sm">登录后发帖</a>
+    {% endif %}
+</div>
+
+<div style="display:flex; gap:8px; margin-bottom:24px; flex-wrap:wrap;">
+    <a href="{{ url_for('index') }}"
+       class="btn btn-sm {% if current_board == 'all' %}btn-primary{% else %}btn-secondary{% endif %}">
+        全部
+    </a>
+    {% for key, name in boards.items() %}
+    <a href="{{ url_for('index', board=key) }}"
+       class="btn btn-sm {% if current_board == key %}btn-primary{% else %}btn-secondary{% endif %}">
+        {{ name }}
+    </a>
+    {% endfor %}
+</div>
+
+{% if posts %}
+    {% for post in posts %}
+    <a href="{{ url_for('post_detail', post_id=post.id) }}" style="text-decoration:none; color:inherit; display:block; margin-bottom:16px;">
+        <div class="card" style="cursor:pointer;">
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
+                <span class="tag tag-{{ post.board }}">{{ boards[post.board] }}</span>
+                <span class="meta">
+                    <span class="author">{{ post.author }}</span>
+                    发布于 {{ post.created_at }}
+                </span>
+            </div>
+            <h2 style="font-size:1.15rem; font-weight:700; color:#1a1a2e; margin-bottom:8px;">{{ post.title }}</h2>
+            <p style="color:#718096; font-size:0.9rem; line-height:1.6; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;">
+                {{ post.content }}
+            </p>
+        </div>
+    </a>
+    {% endfor %}
+{% else %}
+<div class="card empty-state">
+    <div class="empty-icon">📭</div>
+    <p>暂无帖子，快来发布第一条吧！</p>
+    {% if logged_in %}
+    <a href="{{ url_for('create_post') }}" class="btn btn-primary" style="margin-top:16px;">发布帖子</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
